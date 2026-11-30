@@ -34,7 +34,24 @@ usa un tipo no soportado no se puede espejar.
 - **hierarchyid fuera de la PK:** `HumanResources.Employee.OrganizationNode`. La documentación no lo lista como columna no soportada; confirmar en el mirror.
 - **Pérdida de precisión:** `HumanResources.Shift.StartTime` y `EndTime` son `time(7)`; Delta guarda 6 dígitos.
 - **Truncamiento a 1 MB:** dbo.DatabaseLog.TSQL, Production.Document.DocumentSummary y Document, Production.ProductPhoto.ThumbNailPhoto y LargePhoto.
-- **Alias types:** 45 columnas usan `Name`, `Flag`, `Phone`, `AccountNumber`, `OrderNumber`, etc. Confirmar en el mirror que llegan como su tipo base.
+- **Alias types:** Fabric no espeja columnas con alias types; desaparecen sin error (confirmado en el mirror
+  de AdventureWorksLT, ver `../azure-sql/validacion-adventureworkslt.md`). Ya convertidas, ver abajo.
+
+## Conversión de alias types (2026-11-30)
+
+Antes de crear el mirror se corrió `../sql/convert-alias-types.sql` en la VM:
+
+    ./invoke-sql-on-vm.ps1 -SqlFile ..\sql\convert-alias-types.sql
+
+42 columnas de tabla en 28 tablas pasaron a su tipo base (`Name` → nvarchar(50), `Flag`/`NameStyle` → bit,
+`Phone` → nvarchar(25), `AccountNumber` → nvarchar(15), `OrderNumber` → nvarchar(25)), entre ellas
+`Person.Person.FirstName/LastName`, `Production.Product.Name`, `Sales.Store.Name` y `Sales.SalesTerritory.Name`.
+
+Verificado después: 0 alias types en tablas y vistas; las 71 capture instances de CDC recreadas (net changes,
+mismo índice) y los 2 jobs de CDC intactos; las 2 vistas indexadas y los 18 índices sobre `Name` recreados.
+Se perdió el historial de cambios capturado antes de la conversión (no había mirror todavía).
+
+Si se reconstruye la VM: correr la conversión después de `setup-sql2022-demo.ps1` y antes de crear el mirror.
 
 ## Comparación con AdventureWorksLT (Azure SQL)
 
