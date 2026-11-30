@@ -4,22 +4,31 @@
 
     El servidor se crea con autenticación solo Entra, así que se usa la
     identidad del workspace de Fabric (Workspace identity) en lugar de un login SQL.
-    Requiere que el workspace de demo exista y tenga la identidad habilitada
-    (Workspace settings > Workspace identity).
+    Su nombre en Entra es el nombre del workspace. La crea
+    ../azure-sql/create-mirror-azure-sql.ps1 (o Workspace settings > Workspace identity).
 
-    Conectarse como admin de Entra del servidor.
-    Reemplazar <WorkspaceIdentityName> por el nombre del workspace.
+    Usuario contenido en la base: una sola conexión, sin login en master.
+    Conectarse a la base a espejar como admin de Entra del servidor:
+
+      sqlcmd -S <servidor>.database.windows.net -d AdventureWorksLT `
+             --authentication-method ActiveDirectoryDefault `
+             -v WorkspaceIdentityName="OneLake 2026 - Demos" -i fabric-principal-azure-sql.sql
+
+    Idempotente.
 */
+SET NOCOUNT ON;
 
--- 1) En la base master
-CREATE LOGIN [<WorkspaceIdentityName>] FROM EXTERNAL PROVIDER;
-GO
+IF DATABASE_PRINCIPAL_ID(N'$(WorkspaceIdentityName)') IS NULL
+    CREATE USER [$(WorkspaceIdentityName)] FROM EXTERNAL PROVIDER;
 
--- 2) En la base a espejar (AdventureWorksLT)
-CREATE USER [<WorkspaceIdentityName>] FOR LOGIN [<WorkspaceIdentityName>];
 GRANT SELECT,
       ALTER ANY EXTERNAL MIRROR,
       VIEW DATABASE PERFORMANCE STATE,
       VIEW DATABASE SECURITY STATE
-   TO [<WorkspaceIdentityName>];
-GO
+   TO [$(WorkspaceIdentityName)];
+
+SELECT dp.name, dp.type_desc, pe.permission_name
+FROM sys.database_principals dp
+JOIN sys.database_permissions pe ON pe.grantee_principal_id = dp.principal_id
+WHERE dp.name = N'$(WorkspaceIdentityName)'
+ORDER BY pe.permission_name;
