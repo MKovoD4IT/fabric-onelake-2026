@@ -9,12 +9,14 @@
     - Workspace de demo asignado a esa capacidad (API REST de Fabric).
     Idempotente: se puede volver a correr.
 
-    Costo: la capacidad cobra por hora mientras está activa (F2 ≈ USD 0,36/h PAYG).
+    Costo: la capacidad cobra por hora mientras está activa (F4 ≈ USD 0,72/h PAYG).
     Pausarla con capacity-control.ps1 -Action Suspend cuando no se use.
     Mientras está pausada, el mirroring se detiene y los items no se pueden abrir.
 
-    SKU: F2 alcanza para preparar las demos. Para el día del evento conviene escalar
-    (por ejemplo F8) para que Spark y Direct Lake respondan sin esperas:
+    SKU: F4 como mínimo. En F2, Spark con OneLake security (RLS/CLS) falla con
+    OneSecurityContextAllocationException: no queda capacidad para el contexto de sistema que
+    aplica los filtros junto a la sesión del notebook (Demo 2, 2026-12-03).
+    Para el día del evento conviene escalar (por ejemplo F8) para que Spark y Direct Lake respondan sin esperas:
       ./capacity-control.ps1 -Action Scale -Sku F8
 
     Requiere: az CLI con sesión en el tenant de Fabric (data4it).
@@ -32,7 +34,7 @@ param(
     [ValidatePattern('^[a-z][a-z0-9]{2,62}$')]
     [string] $CapacityName  = 'fconelake2026',
     [ValidateSet('F2', 'F4', 'F8', 'F16', 'F32', 'F64')]
-    [string] $Sku           = 'F2',
+    [string] $Sku           = 'F4',
     [string] $WorkspaceName = 'OneLake 2026 - Demos'
 )
 

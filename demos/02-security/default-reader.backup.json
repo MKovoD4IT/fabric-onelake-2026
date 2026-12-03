@@ -1,0 +1,32 @@
+﻿{
+    "decisionRules":  [
+                          {
+                              "effect":  "Permit",
+                              "permission":  [
+                                                 {
+                                                     "attributeName":  "Action",
+                                                     "attributeValueIncludedIn":  [
+                                                                                      "Read"
+                                                                                  ]
+                                                 },
+                                                 {
+                                                     "attributeName":  "Path",
+                                                     "attributeValueIncludedIn":  [
+                                                                                      "*"
+                                                                                  ]
+                                                 }
+                                             ]
+                          }
+                      ],
+    "members":  {
+                    "fabricItemMembers":  [
+                                              {
+                                                  "itemAccess":  [
+                                                                     "ReadAll"
+                                                                 ],
+                                                  "sourcePath":  "a0ffb30a-e746-48c3-96e1-bca89188f9bc/0f115df5-8a28-4df0-bd6c-416d0a4c3acb"
+                                              }
+                                          ]
+                },
+    "name":  "DefaultReader"
+}
