@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Demo 3: exporta o recrea el reporte de Power BI sobre el modelo "Ventas Medallion".
 

@@ -55,6 +55,8 @@ function Wait-InLake([string] $Db, [string] $Query, [string] $Label) {
 
 function Measure-AzureSql([string] $tag) {
     # La base serverless puede estar pausada: la primera conexión falla mientras se reanuda
+    # En PS 5.1, con 'Stop' el stderr redirigido de sqlcmd cortaría el script antes de reintentar
+    $ErrorActionPreference = 'Continue'
     for ($i = 1; ; $i++) {
         sqlcmd -S $AzureSqlFqdn -d AdventureWorksLT --authentication-method ActiveDirectoryDefault -b -l 60 -Q @"
 SET NOCOUNT ON;

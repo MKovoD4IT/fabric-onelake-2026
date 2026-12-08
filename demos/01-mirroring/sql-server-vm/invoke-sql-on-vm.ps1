@@ -51,6 +51,8 @@ Set-Content -Path $tmp -Value $vmScript -Encoding utf8
 
 $rcName = 'invoke-sql-' + [IO.Path]::GetFileNameWithoutExtension($SqlFile).ToLower() -replace '[^a-z0-9-]', '-'
 Write-Host "== $SqlFile en $VmName/$Database" -ForegroundColor Cyan
+# En PS 5.1, con 'Stop' el stderr de az cortaría el script antes de mostrar el error del SQL
+$ErrorActionPreference = 'Continue'
 try {
     & az vm run-command create -g $ResourceGroup --vm-name $VmName --name $rcName `
         --script "@$tmp" --run-as-user $AdminUser --run-as-password $adminPw `

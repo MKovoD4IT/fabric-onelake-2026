@@ -49,16 +49,21 @@ $vmScript = Join-Path $PSScriptRoot 'vm\setup-sql2022-demo.ps1'
 $rcName   = 'setup-sql2022-demo'
 
 Write-Host "== Ejecutando en $VmName (puede tardar varios minutos)" -ForegroundColor Cyan
-& az vm run-command create -g $ResourceGroup --vm-name $VmName --name $rcName `
-    --script "@$vmScript" `
-    --run-as-user $AdminUser --run-as-password $adminPw `
-    --protected-parameters "FabricLoginPassword=$fabricPw" `
-    --timeout-in-seconds 3600 -o none 2>$null
-$createExit = $LASTEXITCODE
+# En PS 5.1, con 'Stop' el stderr de az cortaría el script antes de mostrar el error y de borrar el Run Command
+$ErrorActionPreference = 'Continue'
+try {
+    & az vm run-command create -g $ResourceGroup --vm-name $VmName --name $rcName `
+        --script "@$vmScript" `
+        --run-as-user $AdminUser --run-as-password $adminPw `
+        --protected-parameters "FabricLoginPassword=$fabricPw" `
+        --timeout-in-seconds 3600 -o none 2>$null
+    $createExit = $LASTEXITCODE
 
-$view = & az vm run-command show -g $ResourceGroup --vm-name $VmName --name $rcName --instance-view `
-    --query "instanceView" -o json | ConvertFrom-Json
-& az vm run-command delete -g $ResourceGroup --vm-name $VmName --name $rcName --yes -o none
+    $view = & az vm run-command show -g $ResourceGroup --vm-name $VmName --name $rcName --instance-view `
+        --query "instanceView" -o json | ConvertFrom-Json
+} finally {
+    & az vm run-command delete -g $ResourceGroup --vm-name $VmName --name $rcName --yes -o none 2>$null
+}
 
 Write-Host $view.output
 if ($view.error) { Write-Host $view.error -ForegroundColor Red }

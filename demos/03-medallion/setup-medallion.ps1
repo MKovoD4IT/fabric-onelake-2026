@@ -6,7 +6,7 @@
     Crea en el workspace de las demos:
       - Lakehouse "Medallion" con schemas.
       - Schema bronze = UN shortcut al schema SalesLT del mirror AdventureWorksLT_AzureSQL
-        (las 12 tablas aparecen en bronze sin copiar datos).
+        (las 10 tablas aparecen en bronze sin copiar datos).
       - Notebook "Medallion_MLV" (Spark SQL) con las MLV de silver y gold
         (notebooks/Medallion_MLV.py), con el Lakehouse como default.
     Con -Run ejecuta el notebook y espera el resultado (crea o reemplaza las MLV).
