@@ -1,0 +1,2 @@
+# Fin de línea LF en el repo y en la copia de trabajo (evita los avisos LF/CRLF de core.autocrlf en Windows)
+* text=auto eol=lf
