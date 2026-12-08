@@ -12,12 +12,15 @@ declarativo, y el reporte lee el Delta sin importar.
 | Silver | MLV `silver.customer`, `silver.product`, `silver.sales_order_line`: joins, limpieza, reglas de calidad y recálculo de `LineTotal` / `SalesOrderNumber` (columnas calculadas que el mirror no trae) | `notebooks/Medallion_MLV.py` |
 | Gold | MLV `gold.dim_customer`, `gold.dim_product`, `gold.fact_sales` (con costo y margen): esquema estrella | `notebooks/Medallion_MLV.py` |
 | Consumo | Modelo semántico **Ventas Medallion**, Direct Lake on OneLake sobre gold. Medidas: Ventas, Costo, Margen, Margen %, Unidades, Pedidos, Productos | `setup-semantic-model.ps1` |
+| Reporte | **Medallion_Report** (armado en el portal; definición PBIR en `report/`) | `report-definition.ps1` |
 
 Reglas de calidad (`ON MISMATCH DROP`): `silver.product.precio_positivo` (`ListPrice > 0`),
 `silver.sales_order_line.cantidad_positiva` (`OrderQty > 0`), `silver.customer.cliente_con_id`.
 Los resultados quedan en `dbo.sys_dq_metrics` del Lakehouse y en el lineage.
 
-Montaje desde cero: `./setup-medallion.ps1 -Run` y después `./setup-semantic-model.ps1`.
+Montaje desde cero: `./setup-medallion.ps1 -Run`, `./setup-semantic-model.ps1` y `./report-definition.ps1`.
+Si se cambia el reporte en el portal: `./report-definition.ps1 -Export` para guardar la definición en el repo
+(el id del modelo queda como marcador `{{SEMANTIC_MODEL_ID}}` y se reemplaza al publicar).
 
 ## Antes de subir al escenario (T-30 min)
 
@@ -25,7 +28,7 @@ Montaje desde cero: `./setup-medallion.ps1 -Run` y después `./setup-semantic-mo
 | --- | --- |
 | Capacidad activa y mirrors corriendo | `../../infra/fabric/capacity-control.ps1 -Action Resume` (reinicia los mirrors pausados) |
 | Estado de partida: precio del 680 en 1431.50, Medallion refrescada | RESET de `demo/01-fuente-error-calidad.sql`, después `./demo/refresh-mlv.ps1 -Reframe` → **Productos 295** |
-| Ventanas | Editor SQL con `demo/01-fuente-error-calidad.sql` (Azure SQL); Lakehouse `Medallion` › *Materialized lake views* › *Manage* (lineage); el reporte sobre **Ventas Medallion**; el notebook `Medallion_MLV` |
+| Ventanas | Editor SQL con `demo/01-fuente-error-calidad.sql` (Azure SQL); Lakehouse `Medallion` › *Materialized lake views* › *Manage* (lineage); el reporte **Medallion_Report**; el notebook `Medallion_MLV` |
 
 ## Guion
 
