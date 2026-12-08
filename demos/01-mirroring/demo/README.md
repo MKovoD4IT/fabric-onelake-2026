@@ -7,8 +7,8 @@ plataforma. Dos motores, dos mecanismos, un solo lago, una sola consulta.
 
 | Paso | Comando |
 | --- | --- |
-| Reanudar la capacidad | `../../../infra/fabric/capacity-control.ps1 -Action Resume` |
 | Encender la VM | `az vm start -g rg-dev-centus-mk -n vmsql22dev01` |
+| Reanudar la capacidad (reinicia los mirrors: al pausar la capacidad quedan en `Paused` y no vuelven solos) | `../../../infra/fabric/capacity-control.ps1 -Action Resume` |
 | Mirror de Azure SQL corriendo (si se detuvo) | `../azure-sql/create-mirror-azure-sql.ps1` |
 | Despertar Azure SQL (la base serverless se pausa sola) y comprobar el mirror | `./measure-latency.ps1 -Source AzureSql` |
 | Estado de partida | RESET de `01-fuente-azure-sql.sql` y `02-reset-sql-server.sql` |

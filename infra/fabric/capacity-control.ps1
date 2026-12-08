@@ -4,7 +4,10 @@
 
 .DESCRIPTION
     Una capacidad activa cobra por hora aunque nadie la use. Pausarla al terminar de trabajar.
-    Mientras está pausada, el mirroring se detiene (retoma al reanudar) y los items no se abren.
+    Mientras está pausada, el mirroring se detiene y los items no se abren.
+    Los mirrors quedan en 'Paused' y NO vuelven solos al reanudar la capacidad: Resume los reinicia
+    (startMirroring) en todos los workspaces de la capacidad, salvo con -SkipMirrors.
+    El mirror de SQL Server necesita la VM encendida para replicar.
 
 .EXAMPLE
     ./capacity-control.ps1 -Action Status
@@ -21,7 +24,8 @@ param(
     [ValidateSet('F2', 'F4', 'F8', 'F16', 'F32', 'F64')]
     [string] $Sku,
     [string] $ResourceGroup = 'rg-dev-centus-fabric01',
-    [string] $CapacityName  = 'fconelake2026'
+    [string] $CapacityName  = 'fconelake2026',
+    [switch] $SkipMirrors
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,7 +45,10 @@ function Get-Capacity { Invoke-Az rest --method get --url "$url$api" -o json | O
 
 switch ($Action) {
     'Suspend' { Invoke-Az rest --method post --url "$url/suspend$api" -o none }
-    'Resume'  { Invoke-Az rest --method post --url "$url/resume$api" -o none }
+    'Resume'  {
+        # Reanudar una capacidad ya activa devuelve 400 "Service is not ready to be updated"
+        if ((Get-Capacity).properties.state -ne 'Active') { Invoke-Az rest --method post --url "$url/resume$api" -o none }
+    }
     'Scale' {
         if (-not $Sku) { throw "Indicar -Sku para escalar." }
         $tmp = New-TemporaryFile
@@ -60,3 +67,26 @@ if ($Action -in 'Suspend', 'Resume') {
     $cap = Get-Capacity
 }
 Write-Host "$CapacityName : $($cap.properties.state), SKU $($cap.sku.name)"
+
+if ($Action -eq 'Resume' -and -not $SkipMirrors) {
+    $F = 'https://api.fabric.microsoft.com'
+    $fcap = (Invoke-Az rest --url "$F/v1/capacities" --resource $F -o json | Out-String | ConvertFrom-Json).value |
+        Where-Object { $_.displayName -eq $CapacityName }
+    $wss = (Invoke-Az rest --url "$F/v1/workspaces" --resource $F -o json | Out-String | ConvertFrom-Json).value |
+        Where-Object { $_.capacityId -eq $fcap.id }
+    foreach ($w in $wss) {
+        $mds = (Invoke-Az rest --url "$F/v1/workspaces/$($w.id)/mirroredDatabases" --resource $F -o json |
+            Out-String | ConvertFrom-Json).value
+        foreach ($m in $mds) {
+            $base = "$F/v1/workspaces/$($w.id)/mirroredDatabases/$($m.id)"
+            $st = (Invoke-Az rest --method post --url "$base/getMirroringStatus" --resource $F -o json |
+                Out-String | ConvertFrom-Json).status
+            if ($st -in 'Paused', 'Stopped') {
+                Invoke-Az rest --method post --url "$base/startMirroring" --resource $F | Out-Null
+                Write-Host "Mirror $($m.displayName): $st -> iniciado"
+            } else {
+                Write-Host "Mirror $($m.displayName): $st"
+            }
+        }
+    }
+}
