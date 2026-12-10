@@ -1,4 +1,4 @@
-# Demo 1 · Mirroring desde dos fuentes (12 min)
+# Demo 1 · Mirroring desde dos fuentes (10 min)
 
 **Mensaje:** el ETL nocturno que copiaba el OLTP al staging lo reemplaza una réplica que mantiene la
 plataforma. Dos motores, dos mecanismos, un solo lago, una sola consulta.
@@ -30,8 +30,10 @@ Por eso el cambio en SQL Server se lanza **primero** y se consulta al final.
 | 4–6 | `01-fuente-azure-sql.sql`, bloques 1 y 2 (UPDATE +10% e INSERT). Terminal 2: `./refresh-endpoint.ps1 -Mirror AdventureWorksLT_AzureSQL -Table SalesLT.Product`. Después **A** y **B**. | Azure SQL: change feed nativo, la base escribe directo en la landing zone de OneLake. El script muestra cuándo llegó el commit al lago. |
 | 6–8 | OneLake File Explorer: `Product/_delta_log`, el JSON del UPDATE (ver abajo). | "El log de transacciones del lago": el UPDATE no reescribió las 295 filas. |
 | 8–9 | Terminal 2: `./refresh-endpoint.ps1 -Mirror AdventureWorks2022_SQLServer -Table Production.Product`. Después **A**, **B** y **C**: los dos precios ya divergen. | SQL Server 2016–2022: CDC lee el log, el gateway lo sube a OneLake. En 2025, change feed como Azure SQL. |
-| 9–10 | `01`, bloque 3 (DELETE del cliente). Mostrar el nuevo JSON en `Customer/_delta_log`. | El cliente nuevo vivía solo en su propio Parquet: el DELETE simplemente lo saca del log (`remove`). |
-| 10–12 | Slide "qué no llega al lago" y consulta **D** (tipos). | Alias types, xml, calculadas, geography; y que el mismo tipo se comporta distinto según el mecanismo. |
+| 9–10 | Slide "qué no llega al lago" y consulta **D** (tipos). | Alias types, xml, calculadas, geography; y que el mismo tipo se comporta distinto según el mecanismo. |
+
+Si sobra tiempo: `01`, bloque 3 (DELETE del cliente) y el nuevo JSON en `Customer/_delta_log`. El cliente nuevo vivía
+solo en su propio Parquet: el DELETE simplemente lo saca del log (`remove`). Si no, se cuenta sin mostrarlo.
 
 Plan B: video grabado de la demo completa (latencia del mirror o red del evento).
 

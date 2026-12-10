@@ -6,7 +6,7 @@ Material de la charla **"Del transaccional y el DW tradicional a OneLake: un sol
 
 | # | Demo | Duración | Guion |
 | --- | --- | --- | --- |
-| 1 | Mirroring desde dos fuentes: Azure SQL Database (AdventureWorksLT) y SQL Server 2022 en una VM (AdventureWorks2022) | 12 min | [demos/01-mirroring/demo](demos/01-mirroring/demo/README.md) |
+| 1 | Mirroring desde dos fuentes: Azure SQL Database (AdventureWorksLT) y SQL Server 2022 en una VM (AdventureWorks2022) | 10 min | [demos/01-mirroring/demo](demos/01-mirroring/demo/README.md) |
 | 2 | Seguridad que viaja con el dato: OneLake security con RLS y CLS, en T-SQL y en Spark | 8 min | [demos/02-security](demos/02-security/README.md) |
 | 3 | Medallion de punta a punta: shortcut, Materialized Lake Views, Direct Lake y reporte | 12 min | [demos/03-medallion](demos/03-medallion/README.md) |
 
